@@ -406,6 +406,16 @@ checkLessons("VOCAB_FR", wfr.VOCAB_FR);
 checkLessons("LOGIC", logic);
 checkLessons("CONJ", conj);
 
+// Fraction word problems: regenerate and compare, then the usual lesson checks.
+const { buildFractionQuestions, serialize: serializeFractions, checkBank: checkFractions } = require("./fraction-problems");
+const wfrac = loadWindow("fractions-fr.js");
+const fracs = wfrac.FRACTIONS_FR || [];
+try {
+  checkFractions(fracs);
+  if (serializeFractions(buildFractionQuestions()) !== fs.readFileSync(path.join(root, "fractions-fr.js"), "utf8")) fail("fractions-fr.js does not match scripts/fraction-problems.js — regenerate it");
+} catch (e) { fail("fraction problems: " + e.message); }
+checkLessons("FRACTIONS", fracs);
+
 const levelRank = { apprentice: 1, scholar: 2, archmage: 3 };
 let logicPrev = 0;
 logic.forEach(q => {

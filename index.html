@@ -597,6 +597,16 @@ body.lesson-mode.map-lesson #play {
 }
 .map-head .quiz-kicker { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; color: #b4542a; line-height: 1.4; }
 .map-count { font-family: var(--font-display); font-weight: 800; letter-spacing: 0; text-transform: none; font-size: .85rem; }
+.quiz-story { font-size: 1rem; line-height: 1.42; margin: .2rem 0 .3rem; }
+.quiz-word.quiz-question { font-size: 1.15rem; line-height: 1.25; }
+body.lesson-mode .quiz-word.quiz-question { font-size: 1.02rem; line-height: 1.22; margin-top: .1rem; }
+/* Word problems: the story takes room, so the rest gets tighter. */
+body.lesson-mode .quiz-card:has(.quiz-story) .quiz-ask { display: none; }
+body.lesson-mode .quiz-card:has(.quiz-story) .quiz-story { font-size: .9rem; line-height: 1.33; margin: .15rem 0 .2rem; }
+body.lesson-mode .quiz-card:has(.quiz-story) .quiz-word.quiz-question { margin-bottom: .4rem; }
+body.lesson-mode .quiz-card:has(.quiz-story) .choice { min-height: 38px; padding-top: .25rem; padding-bottom: .25rem; }
+body.lesson-mode.mcq-lesson:has(.quiz-story) .banner-wrap { min-height: 48px; }
+:root:not([data-theme="light"]) .quiz-card .quiz-story { color: #f3e9d6; }
 .map-head .quiz-word { font-size: 1.5rem; line-height: 1.12; margin: .1rem 0 0; }
 .map-info { font-size: .88rem; line-height: 1.35; margin: .25rem 0 .1rem; color: #5a4632; }
 :root:not([data-theme="light"]) .map-info { color: #d9cbb0; }
@@ -1144,6 +1154,7 @@ body.academy-home #pathBg, body.lesson-mode #pathBg { display: none; }
 <script src="vocab-fr.js"></script>
 <script src="logic.js"></script>
 <script src="conj-fr.js"></script>
+<script src="fractions-fr.js"></script>
 <script src="scripts/conj-progress.js"></script>
 <script src="vocab-en-lex.js"></script>
 <script src="vocab-fr-lex.js"></script>
@@ -1274,8 +1285,9 @@ const COPY = {
     youTapped: "Tu as choisi ", answerIs: ". La réponse est ", thats: "C'est ",
   },
 };
+const FR_QUIZZES = ["vocab-fr", "conj", "frac"];
 function uiLang() {
-  return test && (test.key === "vocab-fr" || test.key === "conj") ? "fr" : "en";
+  return test && FR_QUIZZES.includes(test.key) ? "fr" : "en";
 }
 function L(key) { return COPY[uiLang()][key]; }
 function listNames(names) {
@@ -1637,6 +1649,20 @@ const TESTS = {
       R(6, "Chorus Lyre", "lyre", "Six persons, one song.", "#c47b17"),
     ],
   },
+  frac: {
+    key: "frac", kind: "mcq", tab: "🪐 Fractions", menu: "🪐 Problèmes de fractions",
+    title: "Problèmes de fractions", subtitle: "",
+    noun: "problème", nounPl: "problèmes", perLevel: 15, contentLang: "fr",
+    ask: "Choisis la bonne réponse.",
+    welcome: "Rowan déroule une carte des étoiles. Lis bien le problème.",
+    champion: "Champion des fractions",
+    questions: window.FRACTIONS_FR,
+    rewards: [
+      R(1, "Star Globe", "globe", "Turns to show the part you found.", "#1e4d8c"),
+      R(2, "Measuring Hourglass", "hourglass", "Pours out exactly two fifths.", "#a67c2d"),
+      R(3, "Comet Prism", "prism", "Splits one whole into fair shares.", "#5c3d8a"),
+    ],
+  },
   mixed: {
     key: "mixed", kind: "mixed", tab: "✨ Grand", menu: "✨ Grand quest",
     title: "Grand Quest", subtitle: "",
@@ -1812,7 +1838,7 @@ function isTargetGeo(geoId) {
 }
 
 const MIX_SOURCES = ["us", "fr", "jp", "vocab-en", "vocab-fr", "logic", "conj"];
-const QUIZ_ORDER = ["mixed"].concat(MIX_SOURCES);
+const QUIZ_ORDER = ["mixed"].concat(MIX_SOURCES, ["frac"]);
 // Grand Quest runs in series of seven lessons, one subject per lesson, in this order.
 const GRAND_ORDER = ["vocab-fr", "vocab-en", "logic", "us", "fr", "jp", "conj"];
 const LESSONS = 20;
@@ -1935,6 +1961,7 @@ const BANNERS = {
   "vocab-fr": ["img/banner-vocab-fr.webp?v=2", "A French grimoire and a quill"],
   logic: ["img/banner-logic.webp?v=2", "Glowing number runes above a desk"],
   conj: ["img/banner-conj.webp?v=2", "A quill writing glowing verb endings"],
+  frac: ["img/banner-frac.webp?v=1", "An astronomer's desk with a telescope, planets and fraction charts"],
 };
 function setSubtitle(text) {
   const el = $("subtitle");
@@ -2088,6 +2115,7 @@ function mcqPlace(q, extra) {
     name: q.word || q.prompt || (q.seq ? q.seq.join(", ") : q.id),
     word: q.word || null,
     prompt: q.prompt || null,
+    story: q.story || null,
     seq: q.seq || null,
     choices: (q.choices || []).map(String),
     answer: String(q.answer),
@@ -2103,14 +2131,14 @@ function mcqPlace(q, extra) {
 const TYPE_LABEL = {
   us: "US states", fr: "French regions", jp: "Japanese prefectures",
   "vocab-en": "English vocabulary", "vocab-fr": "French vocabulary",
-  logic: "Number patterns", conj: "French conjugation",
+  logic: "Number patterns", conj: "French conjugation", frac: "Problèmes de fractions",
 };
 const TYPE_SHORT = {
   us: "États", fr: "Régions", jp: "Préfectures",
   "vocab-en": "Anglais", "vocab-fr": "Français", logic: "Nombres", conj: "Conjugaison",
 };
 const TYPE_ICON = {
-  us: "🗺️", fr: "🗼", jp: "🗾", "vocab-en": "📖", "vocab-fr": "📘", logic: "🔢", conj: "✍️", mixed: "✨",
+  us: "🗺️", fr: "🗼", jp: "🗾", "vocab-en": "📖", "vocab-fr": "📘", logic: "🔢", conj: "✍️", frac: "🪐", mixed: "✨",
 };
 let pathHome = false;
 let pathHomeLeft = false;
@@ -2123,6 +2151,7 @@ function sourceBank(key) {
   if (key === "vocab-fr") return window.VOCAB_FR || [];
   if (key === "logic") return window.LOGIC_QUESTIONS || [];
   if (key === "conj") return window.CONJ_FR || [];
+  if (key === "frac") return window.FRACTIONS_FR || [];
   return [];
 }
 function mixedId(source, q) {
@@ -2321,7 +2350,7 @@ function relicHomeIntro() {
   return "Each quiz keeps its own relics: one when you finish each section, Apprentice, Scholar, and Archmage.";
 }
 function relicRuleSentence() {
-  const fr = test && (test.key === "vocab-fr" || test.key === "conj");
+  const fr = test && FR_QUIZZES.includes(test.key);
   if (test) {
     return fr
       ? "Une relique à la fin de chaque partie : Apprenti, Érudit, Archimage. Elles restent dans ce quiz."
@@ -2588,7 +2617,7 @@ function openResetConfirm(key) {
   const spec = TESTS[key];
   if (!spec) return;
   $("resetAsk").dataset.key = key;
-  const fr = key === "vocab-fr" || key === "conj";
+  const fr = FR_QUIZZES.includes(key);
   $("resetTitle").textContent = fr ? "Réinitialiser ce quiz ?" : "Reset this quiz?";
   $("resetBody").textContent = fr
     ? "Les leçons, les badges et les points de " + spec.title + " repartent de zéro. Les autres quiz restent."
@@ -2763,6 +2792,8 @@ function renderQuiz() {
       <h2 class="quiz-word seq-line">${q.seq.join(", ")}, <span class="seq-q">?</span></h2>`;
   } else if (q.word) {
     head = `<p class="quiz-kicker">${kicker}</p><h2 class="quiz-word"${lang}>${esc(q.word)}</h2>`;
+  } else if (q.story) {
+    head = `<p class="quiz-kicker">${kicker}</p><p class="quiz-story"${lang}>${esc(q.story)}</p><h2 class="quiz-word quiz-question"${lang}>${esc(q.prompt || "")}</h2>`;
   } else {
     head = `<p class="quiz-kicker">${kicker}</p><h2 class="quiz-word"${lang}>${esc(q.prompt || q.name || "")}</h2>`;
   }

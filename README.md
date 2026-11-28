@@ -8,7 +8,7 @@ On a phone or tablet the app works only upright. Turn it sideways and a portrait
 
 ## Home
 
-The home screen is a list of eight quizzes. **Grand Quest** is first. Each card is split in two: on the left the title, the next lesson (1 to 21 for Grand Quest, 1 to 20 for the others) and a progress bar; on the right the same image as that quiz's banner. Tap a card and the screen fades through black into that quiz. The home icon fades back through black.
+The home screen is a list of nine quizzes. **Grand Quest** is first. Each card is split in two: on the left the title, the next lesson (1 to 21 for Grand Quest, 1 to 20 for the others) and a progress bar; on the right the same image as that quiz's banner. Tap a card and the screen fades through black into that quiz. The home icon fades back through black.
 
 The title stays pinned above the banner. On home and inside a quiz, the page itself does not scroll: the title and the banner stay fixed and only the quiz cards or the lesson path scroll, so the browser bars never collapse. Inside a quiz the title is centred, with the home icon to its left and the menu button to its right. On home the title sits on the left and the menu button to its right. It opens five items:
 
@@ -20,7 +20,7 @@ The title stays pinned above the banner. On home and inside a quiz, the page its
 
 There is no bottom tab bar.
 
-Hashes: `#home`, `#mixed` (Grand Quest), `#us`, `#fr`, `#jp`, `#vocab-en`, `#vocab-fr`, `#logic`, `#conj`.
+Hashes: `#home`, `#mixed` (Grand Quest), `#us`, `#fr`, `#jp`, `#vocab-en`, `#vocab-fr`, `#logic`, `#conj`, `#frac`.
 
 ## A quiz
 
@@ -54,6 +54,10 @@ A hard word, four choices, one real synonym. English and French each have 100 wo
 
 100 number sequences. The rule appears in the banner after Check.
 
+### Problèmes de fractions
+
+100 word problems in French, in the style of school exercises: a fraction of a quantity, what is left, the whole from a part, earnings over the fractions of a 30-day month, two prices, a fraction of what remains, comparisons, savings, partial ticket sales, three people sharing a total, and working backwards. Apprentice lessons are one or two steps, Scholar two steps, Archmage three or more. About half are set in space (rockets, Mars bases, space stations, telescopes, astronauts). Names, scenarios and numbers vary; every answer is computed by `scripts/fraction-problems.js`, and the explanation shows each step. The quiz is in French. It is not part of Grand Quest.
+
 ### French conjugation
 
 100 checked forms: présent, futur, imparfait, passé composé, infinitif, and participe passé, across 40 verbs of the three groups. Présent, futur, imparfait and passé composé are each asked at all six persons. A third of the passés composés use être, some with a feminine subject (elle est allée, elles sont venues). The bank includes the irregular participles (fait, pris, vu, mis, lu, été, eu, voulu) and the -cer, -ger, -eler, -eter and -yer spelling changes (nous commençons, nous mangeons, j'appelle, j'achète, j'enverrai). Consecutive questions change verb and do not repeat the same tense. A lesson uses at least three tenses. Ending in -ir is not the 2e groupe: partir, sortir and dormir are 3e groupe. Passé composé with être agrees with the subject, and vous is treated as masculine singular. The quiz chrome is in French.
@@ -72,6 +76,7 @@ Vocabulary and logic follow the same pattern as the maps: a script that sets a g
 - `vocab-fr.js` — `window.VOCAB_FR`
 - `logic.js` — `window.LOGIC_QUESTIONS`, generated from the rules in `scripts/logic-rules.js`
 - `conj-fr.js` — `window.CONJ_FR`, generated from `scripts/conjugation-rules.js`
+- `fractions-fr.js` — `window.FRACTIONS_FR`, generated from `scripts/fraction-problems.js`
 - `us-questions.js`, `fr-questions.js`, `jp-questions.js` — 100 questions each, generated from `scripts/geo-questions.js`
 - `geo-facts.js` — `window.GEO_FACTS`: the capital, the biggest city when different, and one notable fact for every state, region and prefecture, shown after a map answer
 - `vocab-en-lex.js` and `vocab-fr-lex.js` — a definition and an example for every synonym choice
@@ -87,6 +92,7 @@ Regenerate a bank after editing its rules:
 ```bash
 node scripts/logic-rules.js
 node scripts/conjugation-rules.js
+node scripts/fraction-problems.js
 ```
 
 ## Maps and libraries
